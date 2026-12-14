@@ -8,7 +8,9 @@ module.exports = grammar({
 
   extras: () => [WHITESPACE],
 
-  externals: ($) => [$.account_name],
+  // The scanner reads account names, and decides from the whole name whether
+  // a leading bracket opens a virtual posting or is just part of the name.
+  externals: ($) => [$.account_name, $._virtual_open, $._balanced_open, $._name_open, $._error_sentinel],
 
   rules: {
     source_file: ($) =>
@@ -128,8 +130,8 @@ module.exports = grammar({
         optional($.status),
         choice(
           $.account, // regular account
-          seq("(", $.account, ")"), // virtual account
-          seq("[", $.account, "]"), // balanced virtual account
+          seq(alias($._virtual_open, "("), $.account, ")"), // virtual account
+          seq(alias($._balanced_open, "["), $.account, "]"), // balanced virtual account
         ),
         optional(
           choice(
@@ -147,8 +149,10 @@ module.exports = grammar({
         $._newline,
       ),
 
-    // Account names can contain single spaces; 2+ spaces ends the name
-    account: ($) => $.account_name,
+    // Account names can contain single spaces; 2+ spaces ends the name.
+    // _name_open is a leading bracket that turned out not to be a virtual
+    // posting's, as in "(a) b": the first character of an ordinary name.
+    account: ($) => choice($.account_name, seq($._name_open, $.account_name)),
 
     amount: ($) =>
       choice(

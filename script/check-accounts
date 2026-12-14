@@ -23,7 +23,7 @@ for file in sorted(p for p in main.parent.rglob("*.journal") if not any(part.sta
     errors = sorted({int(m.group(1)) + 1 for m in re.finditer(r"\((?:ERROR|MISSING[^\[]*) \[(\d+), ", out)})
     names = unknown = 0
     wrong = []
-    for m in re.finditer(r"\(account_name \[(\d+), (\d+)\] - \[\d+, (\d+)\]\)", out):
+    for m in re.finditer(r"\(account \[(\d+), (\d+)\] - \[\d+, (\d+)\]", out):
         row, start, end = map(int, m.groups())
         names += 1
         if lines[row][start:end].decode() not in known:

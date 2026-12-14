@@ -182,3 +182,203 @@ Virtual posting whose account has parentheses
       (account
         (account_name))
       (amount))))
+
+================================================================================
+One space before an amount keeps it in the account name
+================================================================================
+
+2023-01-01 test
+    food 100
+    assets:cash
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (transaction
+    (date)
+    (description)
+    (posting
+      (account
+        (account_name)))
+    (posting
+      (account
+        (account_name)))))
+
+================================================================================
+One space before a comment, cost or assertion keeps it in the account name
+================================================================================
+
+2023-01-01 test
+    food ; lunch
+    food @ $2
+    food = $5
+    food;lunch  $1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (transaction
+    (date)
+    (description)
+    (posting
+      (account
+        (account_name)))
+    (posting
+      (account
+        (account_name)))
+    (posting
+      (account
+        (account_name)))
+    (posting
+      (account
+        (account_name))
+      (amount))))
+
+================================================================================
+A single tab is a single space
+================================================================================
+
+2023-01-01 test
+    food	and drink  $1
+    food	$1
+    food		$1
+    food 	$1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (transaction
+    (date)
+    (description)
+    (posting
+      (account
+        (account_name))
+      (amount))
+    (posting
+      (account
+        (account_name)))
+    (posting
+      (account
+        (account_name))
+      (amount))
+    (posting
+      (account
+        (account_name))
+      (amount))))
+
+================================================================================
+A trailing space is not part of the account name
+================================================================================
+
+2023-01-01 test
+    food 
+    (food) 
+    assets:cash
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (transaction
+    (date)
+    (description)
+    (posting
+      (account
+        (account_name)))
+    (posting
+      (account
+        (account_name)))
+    (posting
+      (account
+        (account_name)))))
+
+================================================================================
+Brackets that do not wrap the whole name are part of it
+================================================================================
+
+2023-01-01 test
+    (a) b  $1
+    (a  $1
+    a)  $1
+    [a] b  $1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (transaction
+    (date)
+    (description)
+    (posting
+      (account
+        (account_name))
+      (amount))
+    (posting
+      (account
+        (account_name))
+      (amount))
+    (posting
+      (account
+        (account_name))
+      (amount))
+    (posting
+      (account
+        (account_name))
+      (amount))))
+
+================================================================================
+Brackets that wrap the whole name are a virtual posting
+================================================================================
+
+2023-01-01 test
+    (a) (b)  $1
+    [a] b]  $1
+    (a (b))  $1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (transaction
+    (date)
+    (description)
+    (posting
+      (account
+        (account_name))
+      (amount))
+    (posting
+      (account
+        (account_name))
+      (amount))
+    (posting
+      (account
+        (account_name))
+      (amount))))
+
+================================================================================
+Status before an account
+================================================================================
+
+2023-01-01 test
+    ! food  $1
+    *food  $1
+    * (food)  $1
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (transaction
+    (date)
+    (description)
+    (posting
+      (status)
+      (account
+        (account_name))
+      (amount))
+    (posting
+      (status)
+      (account
+        (account_name))
+      (amount))
+    (posting
+      (status)
+      (account
+        (account_name))
+      (amount))))

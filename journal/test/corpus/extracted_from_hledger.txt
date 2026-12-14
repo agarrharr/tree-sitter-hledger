@@ -11750,7 +11750,6 @@ commodity 1 000. A  ; narrow no-break space
 
 ==================
 2__nested_parentheses_are_removed_and_the_outer_brackets_are_used_as_the_type_
-:error
 ==================
 
 2023-01-01
@@ -11760,7 +11759,20 @@ commodity 1 000. A  ; narrow no-break space
 
 ---
 
-(source_file)
+(source_file
+  (transaction
+    (date)
+    (posting
+      (account
+        (account_name))
+      (amount))
+    (posting
+      (account
+        (account_name))
+      (amount))
+    (posting
+      (account
+        (account_name)))))
 
 ==================
 test_3
@@ -11804,8 +11816,7 @@ test_11
     (date)
     (posting
       (account
-        (account_name))
-      (amount))))
+        (account_name)))))
 
 ==================
 5__two__or_more__postings_with_implicit_amount_cannot_be_balanced_

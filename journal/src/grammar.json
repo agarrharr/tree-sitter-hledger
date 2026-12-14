@@ -740,7 +740,12 @@
               "type": "SEQ",
               "members": [
                 {
-                  "type": "STRING",
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_virtual_open"
+                  },
+                  "named": false,
                   "value": "("
                 },
                 {
@@ -757,7 +762,12 @@
               "type": "SEQ",
               "members": [
                 {
-                  "type": "STRING",
+                  "type": "ALIAS",
+                  "content": {
+                    "type": "SYMBOL",
+                    "name": "_balanced_open"
+                  },
+                  "named": false,
                   "value": "["
                 },
                 {
@@ -874,8 +884,26 @@
       ]
     },
     "account": {
-      "type": "SYMBOL",
-      "name": "account_name"
+      "type": "CHOICE",
+      "members": [
+        {
+          "type": "SYMBOL",
+          "name": "account_name"
+        },
+        {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "SYMBOL",
+              "name": "_name_open"
+            },
+            {
+              "type": "SYMBOL",
+              "name": "account_name"
+            }
+          ]
+        }
+      ]
     },
     "amount": {
       "type": "CHOICE",
@@ -2311,6 +2339,22 @@
     {
       "type": "SYMBOL",
       "name": "account_name"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_virtual_open"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_balanced_open"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_name_open"
+    },
+    {
+      "type": "SYMBOL",
+      "name": "_error_sentinel"
     }
   ],
   "inline": [],
