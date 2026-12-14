@@ -42,6 +42,16 @@ Future enhancements to consider:
 - [ ] More directive types
 - [ ] Error recovery improvements
 
+## This fork
+
+Forked from [chrislloyd/tree-sitter-hledger](https://github.com/chrislloyd/tree-sitter-hledger) to use the journal grammar from Swift. It differs in three ways:
+
+- **Account names are read the way hledger reads them.** A name ends only at two or more spaces or tabs, or the end of the line, so `gifts & holidays`, `trip 2026`, `bank (savings)` and even `food ; lunch` are each one account. Brackets make a virtual posting only when they wrap the whole name. Upstream ended a name at a single space unless a letter followed, and at `;`, `=` and `@`.
+- **`journal/src/parser.c` is generated at tree-sitter ABI 14**, not 15, so older runtimes can load it (Runestone 0.5.2 uses tree-sitter 0.20.9). Regenerate with `cd journal && tree-sitter generate --abi 14`.
+- **`Package.swift`** exposes the journal grammar as the Swift package `TreeSitterHledger`, whose one function is `tree_sitter_hledger()`.
+
+`script/check-accounts path/to/main.journal` checks the grammar against hledger on a ledger of your own: it parses every journal file, reports lines with error nodes, and confirms each account the grammar finds is one `hledger accounts` lists.
+
 ## Installation & Usage
 
 ### As a Tree-sitter Grammar
