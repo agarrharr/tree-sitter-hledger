@@ -87,3 +87,98 @@ Deep account hierarchy
       (account
         (account_name))
       (amount))))
+
+================================================================================
+Account with an ampersand between words
+================================================================================
+
+2023-01-01 test
+    expenses:gifts & holidays:christmas    $10
+    assets:cash
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (transaction
+    (date)
+    (description)
+    (posting
+      (account
+        (account_name))
+      (amount))
+    (posting
+      (account
+        (account_name)))))
+
+================================================================================
+Account with a number after a space
+================================================================================
+
+2023-01-01 test
+    expenses:travel:trip 2026    $10
+    assets:cash
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (transaction
+    (date)
+    (description)
+    (posting
+      (account
+        (account_name))
+      (amount))
+    (posting
+      (account
+        (account_name)))))
+
+================================================================================
+Account with parentheses inside the name
+================================================================================
+
+2023-01-01 test
+    assets:bank (savings)    $10
+    assets:bank (old) closed    $-10
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (transaction
+    (date)
+    (description)
+    (posting
+      (account
+        (account_name))
+      (amount))
+    (posting
+      (account
+        (account_name))
+      (amount))))
+
+================================================================================
+Virtual posting whose account has parentheses
+================================================================================
+
+2023-01-01 test
+    (assets:bank (savings))    $10
+    [assets:bank (old)]    $-10
+    [equity:opening]    $10
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (transaction
+    (date)
+    (description)
+    (posting
+      (account
+        (account_name))
+      (amount))
+    (posting
+      (account
+        (account_name))
+      (amount))
+    (posting
+      (account
+        (account_name))
+      (amount))))

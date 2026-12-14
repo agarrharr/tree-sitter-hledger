@@ -29,6 +29,7 @@ static bool is_account_char(int32_t c) {
   if (c >= '0' && c <= '9') return true;
   if (c == '_' || c == ':' || c == '/' || c == '-') return true;
   if (c == '.' || c == '\\' || c == '\'' || c == '*' || c == '!' || c == '?' || c == '+' || c == '$') return true;
+  if (c == '&' || c == ',' || c == '%' || c == '"' || c == '<' || c == '>' || c == '|' || c == '~' || c == '^') return true;
   return false;
 }
 
@@ -69,9 +70,26 @@ bool tree_sitter_hledger_external_scanner_scan(
   }
 
   bool has_content = false;
+  // Brackets opened inside the name, as in "assets:bank (savings)". A closing
+  // bracket with none open belongs to a virtual posting, not to the name.
+  int depth = 0;
 
   while (true) {
     int32_t c = lexer->lookahead;
+
+    if (c == '(' || c == '[') {
+      depth++;
+      lexer->advance(lexer, false);
+      lexer->mark_end(lexer);
+      continue;
+    }
+
+    if ((c == ')' || c == ']') && depth > 0) {
+      depth--;
+      lexer->advance(lexer, false);
+      lexer->mark_end(lexer);
+      continue;
+    }
 
     // Terminator characters end the account name
     if (is_terminator(c)) {
@@ -79,7 +97,7 @@ bool tree_sitter_hledger_external_scanner_scan(
     }
 
     // Handle spaces - this is the tricky part
-    // A single space followed by a LETTER continues the account name
+    // A single space followed by more of the name continues it
     // Otherwise, the space ends the account name
     if (c == ' ') {
       // Mark end before consuming the space
@@ -97,9 +115,11 @@ bool tree_sitter_hledger_external_scanner_scan(
         break;
       }
 
-      // Single space - only continue if followed by a letter (word continuation)
-      // This handles "food and drink" but stops at "food 100" or "food @"
-      if (is_letter(lexer->lookahead)) {
+      // Single space - hledger ends an account name only at two or more
+      // spaces, so "food 100" and "gifts & holidays" are whole names. It
+      // still stops at "food @" and "food ;", which are far more often a
+      // cost or a comment written with one space than part of a name.
+      if (is_account_char(lexer->lookahead) || lexer->lookahead == '(' || lexer->lookahead == '[') {
         // The space is part of the account name
         // We've consumed it, keep scanning
         has_content = true;
